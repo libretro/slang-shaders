@@ -5,29 +5,20 @@ precision mediump float;
  * MMPX
  * by Morgan McGuire and Mara Gagiu
  * https://casual-effects.com/research/McGuire2021PixelArt/
- * License: MIT
  * adapted for slang by hunterk
+ *
  * =========================================================================
- * MMPX Advanced v3.5
+ * MMPX Advanced v3.51
  * =========================================================================
- * An optimized and heavily expanded derivative of the MMPX algorithm.
+ * Advanced version of the MMPX shader.
  *
- * The baseline MMPX implementation relies on a minimalist rule-set, which 
- * inherently suffers from topological conflicts at complex intersections, 
- * manifesting as jarring structural artifacts, "bubbles," and "spurs." 
+ * Adds more morphological rules and condition checks to handle tricky edge 
+ * cases and pixel conflicts. This cuts down common scaling artifacts.
  *
- * MMPX Advanced introduces comprehensive morphological analysis, utilizing a 
- * vast array of high-precision conditional predicates to expand the 
- * architectural logic by an order of magnitude. Through exhaustive conflict-
- * scenario analysis and granular edge-case resolution, this refinement 
- * completely eliminates morphological glitches. 
- *
- * Furthermore, the integration of approximate pixel-matching logic effectively 
- * addresses unmapped topological configurations overlooked by the baseline 
- * specification, thereby delivering flawless detail reconstruction while 
- * preserving the authentic pixel-art aesthetic.
+ * Also adds approximate color matching to keep more fine detail when upscaling.
  *
  * Copyright (c) 2025-2026 by crashGG.
+ * License: MIT
  * ========================================================================= */
 
 layout(push_constant) uniform Push
@@ -79,12 +70,12 @@ bool simb(vec3 col1, vec3 col2) {
 
 	highp vec3 diff = col1 - col2;
 
-	//*	RGB color difference range (max_diff - min_diff)
+	//*	max_diff - min_diff
 	float delta_range = max(diff.r, max(diff.g, diff.b)) - min(diff.r, min(diff.g, diff.b));
 
 	highp float dot_diff = dot(diff, diff);
 
-	//*	Equivalent to (delta_range ÷ 0.145898 )²
+	//*	= (delta_range ÷ 0.145898 )²
 	highp float factor = (delta_range * delta_range) * 46.9787;
 
 	return dot_diff < mix(0.0638587, 0.0, factor);
@@ -98,7 +89,7 @@ bool sim(vec3 col1, vec3 col2) {
 
 	highp float dot_diff = dot(diff, diff);
 
-	//*	Equivalent to (delta_range ÷ 0.382 )²
+	//*	= (delta_range ÷ 0.382 )²
 	highp float factor = (delta_range * delta_range) * 6.8541;
 
 	return dot_diff < mix(0.0638587, 0.0, factor);
@@ -112,7 +103,7 @@ float mixGate(vec3 col1, vec3 col2) {
 
 	highp float dot_diff = dot(diff, diff);
 
-	//*	Equivalent to (delta_range ÷ 0.618 )²
+	//*	= (delta_range ÷ 0.618 )²
 	highp float factor = (delta_range * delta_range) * 2.618034;
 
 	return step(dot_diff, mix(0.75, 0.0, factor));
@@ -147,10 +138,10 @@ bool checkeq(vec3 a, vec3 b) {
 }
 
 //* Debug Hooks
-const vec3 testcolor  = vec3(1.0, 0.0, 1.0);  //*	Magenta
-const vec3 testcolor2 = vec3(0.0, 1.0, 1.0);  //*	Cyan
-const vec3 testcolor3 = vec3(1.0, 1.0, 0.0);  //*	Yellow
-const vec3 testcolor4 = vec3(1.0, 1.0, 1.0);  //*	White
+const vec3 testcolor  = vec3(1.0, 0.0, 1.0);
+const vec3 testcolor2 = vec3(0.0, 1.0, 1.0);
+const vec3 testcolor3 = vec3(1.0, 1.0, 0.0);
+const vec3 testcolor4 = vec3(1.0, 1.0, 1.0);
 const vec3 slopeOFF   = vec3(2.0);
 const vec3 slopeBAD  = vec3(4.0);
 const vec3 theEXIT   = vec3(8.0);
@@ -201,10 +192,19 @@ if (ne(B,D)){
 
 	if (eq(E,A)) {
 
-		bool okB = El>Bl && eq(E,C) && eq(A,P) && eq(B,PC);
-		bool okD = El>Bl && eq(E,G) && eq(A,Q) && eq(D,QG);
+		vX = El<Bl ? 
+			 Bl>Dl ? vD : vB :
+			 vX;
 
-		return mixXEoff +float(!okB&&!okD)*2.0;
+		bool okB = eq(E,C) && eq(A,P) && eq(B,PC);
+		bool okD = eq(E,G) && eq(A,Q) && eq(D,QG);
+
+		bool okE3 = El>Bl && all_eq2(E,C,G) && any_eq2(A,P,Q);
+		bool okA3 = El>Bl && all_eq2(A,P,Q) && any_eq2(E,C,G);
+
+		bool bad = eq(B,PA) || eq(D,QA) || El<0.08;
+		bool ok= (okB||okD||okE3||okA3) && !bad;
+		return mixXEoff +float(!ok)*2.0;
 	}
 
 
@@ -330,7 +330,7 @@ if (eq(E,A)) {
 	if (ECG1||ECG2||ECG3||ECG4) return mixXEoff;
 
 
-//* E B D Zone
+//* E B D Zone chess-board
 
 	B_wall = eq(B,C) && not_eq3(B,PC,P,PA);
 	D_wall = eq(D,G) && not_eq3(D,QG,Q,QA);
@@ -351,7 +351,10 @@ int scoreE = 0;
 				);
 
 
-	scoreE += int( (B_slope||B_wall) && eq(A,Q) || (D_slope||D_wall) && eq(A,P) );
+
+	bool AEstrong = min(Bl,min(Fl,Hl))>El+0.145898 && !simEC && !simEG ;
+
+	scoreE += int( (B_slope||B_wall) && eq(A,Q) || (D_slope||D_wall) && eq(A,P) ) *int(!AEstrong);
 
 
 
@@ -370,13 +373,13 @@ int scoreE = 0;
 		bool upA_leftD   =   upA == D_tower;
 		bool leftA_downD = leftA == D_wall;
 
-		bool EAdarkerBD = Bl > El+0.333 && Bl < 0.92 ||Eisblack||EisWhite;
+		bool EAbolderBD = El+0.333<Bl && Bl<0.92 ||Eisblack||EisWhite;
 
-		bool bad1a = B_wall && eq(E,F) && ne(E,I) && (leftA || leftA_leftD || EAdarkerBD&&ne(A,P));
-		bool bad1b = B_wall && D_tower && leftA && (EAdarkerBD&&ne(A,P));
+		bool bad1a = B_wall && eq(E,F) && ne(E,I) && (leftA || leftA_leftD || EAbolderBD&&ne(A,P));
+		bool bad1b = B_wall && D_tower && leftA && (EAbolderBD&&ne(A,P));
 		
-		bool bad2a = D_wall && eq(E,H) && ne(E,I) && (upA || upA_upB || EAdarkerBD&&ne(A,Q));
-		bool bad2b = D_wall && B_tower && upA  && (EAdarkerBD&&ne(A,Q));
+		bool bad2a = D_wall && eq(E,H) && ne(E,I) && (upA || upA_upB || EAbolderBD&&ne(A,Q));
+		bool bad2b = D_wall && B_tower && upA  && (EAbolderBD&&ne(A,Q));
 
 		bool bad3 = B_wall && eq(E,H) && ne(E,I) && (upA || upA_leftD);
 		bool bad4 = D_wall && eq(E,F) && ne(E,I) && (leftA || leftA_downD);
@@ -395,11 +398,9 @@ int scoreZ = 0;
 
 	if ( !En4 && eq(F,H) ) {
 
-		bool AEIstrong= EisWhite || Bl<0.92 && Fl<0.92 && min(Bl,Fl)-El>0.145898;
-		
-		bool badcond0 = scoreE==0 && (Eisblack && ne(E,F) || eq(E,I) && AEIstrong && !simEC && !simEG);
+		bool badcond0 = AEstrong;
 
-		bool badcond1 = En3 && !ext_FH;
+		bool badcond1 = En3 && !ext_FH && !simEC && !simEG && !simEI && mixFactor<0.01;
 		bool badcond2 = eq(F,I) && (Eisblack || EisWhite || !(ext_FH || any_eq2(F,C,R) || any_eq2(H,G,S)));
 
 		bool condZ1 = eq(B,C) && ne(B,P);
@@ -551,7 +552,7 @@ int scoreZ = 0;
 
 
 	float E_lumDiff = mix(0.33, 0.10, clamp((El - 0.8541) * 6.8541, 0.0, 1.0));
-	bool aloneE =  mixFactor<0.01 && !simEC && !simEG && !simEI && El-Fl>E_lumDiff && El-Hl>E_lumDiff;
+	bool aloneE =  mixFactor<0.01 && !simEC && !simEG && !simEI && El-max(Fl,Hl)>E_lumDiff;
 
 	bool En3 = all_eq2(E,F,H);
 	bool ext_FH = eq(F,H) && (eq(F,RC) || eq(H,SG));
@@ -560,7 +561,10 @@ int scoreZ = 0;
 
 	bool En4 = En3 && eq(E,I);
 
-	bool aloneEn4 = !ext_FH && !simEC && !simEG && eq(E,S)==eq(E,SI) && eq(E,R)==eq(E,RI);
+	bool BorderSiege1 = eq(E,S)==eq(E,SI) && eq(E,R)==eq(E,RI);
+	bool BorderSiege2 = eq(B,C) && eq(G,S) && not_eq2(E,R,RI);
+	bool BorderSiege3 = eq(D,G) && eq(C,R) && not_eq2(E,S,SI);
+	bool aloneEn4 = !ext_FH && !simEC && !simEG && (BorderSiege1||BorderSiege2||BorderSiege3);
 	bool badEn4a = mixFactor<0.01 && aloneEn4;
 	bool badEn4b = (eq(B,C) && eq(B,RC) && eq(E,R) || eq(D,G) && eq(D,SG) && eq(E,S)) && aloneEn4;
 	bool badEn4c = eq(A,B) && anyWall;
@@ -713,7 +717,7 @@ void main()
 	vec3 vF = srcf(+1.0, 0.0);
 	vec3 vH = srcf(0.0, +1.0);
 
-    //* Predefine default value for fast return
+    //* Predefine default
     FragColor = vec4(vE, 1.0);
 
     uint E = packUnorm4x8(vec4(vE, 1.0));
@@ -723,12 +727,11 @@ void main()
     uint H = packUnorm4x8(vec4(vH, 1.0));
 
 
-//* Skip horizontal / vertical 3x1 line pattern
+//* fast skip
 bool skiprest = all_eq2(E,D,F) || all_eq2(E,B,H) || eq(B,H)&&eq(D,F);
 if (!skiprest) {
 
 
-    //*	抓取 5x5
 	vec3 vA = srcf(-1.0, -1.0);
 	vec3 vC = srcf(+1.0, -1.0);
 	vec3 vG = srcf(-1.0, +1.0);
@@ -751,7 +754,6 @@ if (!skiprest) {
 
 
     //* ------------------------ Boundary detection --- Libretro -----------------------
-    //* Define a fake pixel
     #define fakeColor vec3(1.234)
     vec2 pixelPos = vTexCoord * params.SourceSize.xy;
     ivec2 currPixel = ivec2(floor(pixelPos));
@@ -770,7 +772,7 @@ if (!skiprest) {
     float Fl = luma(vF);
     float Hl = luma(vH);
 
-    //* Default to nearest neighbor scaling
+    //* default J K L M
     vec3 J = vE;    vec3 K = vE;    vec3 L = vE;    vec3 M = vE;
 
 if (ne(B,H) && ne(D,F)) {
