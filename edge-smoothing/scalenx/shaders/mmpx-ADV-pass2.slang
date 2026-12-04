@@ -59,7 +59,7 @@ float luma(vec3 col){
  * 0.75        : (RGB Euclidean distance scaled by  0.500) ^2
  */
 
-bool simb(vec3 col1, vec3 col2) {
+bool simL2(vec3 col1, vec3 col2) {
 
 	highp vec3 diff = col1 - col2;
 
@@ -67,9 +67,9 @@ bool simb(vec3 col1, vec3 col2) {
 
 	highp float dot_diff = dot(diff, diff);
 
-	highp float factor = (delta_range * delta_range) * 46.9787;
+	highp float factor = (delta_range * delta_range) * 2.618034;
 
-	return dot_diff < mix(0.0638587, 0.0, factor);
+	return dot_diff < mix(1.145898, 0.0, factor);
 }
 
 float mixGateL2(vec3 col1, vec3 col2) {
@@ -114,11 +114,15 @@ vec3 admixL2( uint A, uint B, uint C, uint D, uint E, uint G
 		  , float Bl, float Dl
 		  , vec3 vE, vec3 vB, vec3 vD
 		  ) {
-	vec3 vX = eq(A,D) ?  vB :
-			 eq(A,B) ?  vD :
-			Bl>Dl ?	vD :
-					vB ;
 
+	bool simBD = simL2(vB,vD);
+
+	vec3 vX = Bl>Dl ? vD : vB ;
+
+	vX = all_eq2(A,D,G) ?  vB :
+		 all_eq2(A,B,C) ?  vD :
+		 simBD||not_eq2(A,B,D) ? vX :
+		 vE;
 
 	float mixFactor = 0.145898 * mixGateL2(vX,vE);
 
@@ -200,19 +204,19 @@ if (!skiprest) {
 
 //*	B - D
 	bool slope1 = ( ne(D,H) && ne(B,F) && ne(B,H) && ne(D,F) && El<min(Bl,Dl) && 
-				( eq(B,D) || simb(vB,vD) && (eq(F,H)&&any_eq2(F,RC,SG)||any_eq2(E,C,G)||all_eq2(A,P,Q)) )
+				( eq(B,D) || eq(F,H)&&any_eq2(F,RC,SG) || any_eq2(E,C,G) || all_eq2(A,P,Q) )
 				);
 //*	B - F
 	bool slope2 = ( ne(B,D) && ne(F,H) && ne(B,H) && ne(D,F) && El<min(Bl,Fl) &&
-				( eq(B,F) || simb(vB,vF) && (eq(D,H)&&any_eq2(D,QA,SI)||any_eq2(E,A,I)||all_eq2(C,P,R)) )
+				( eq(B,F) || eq(D,H)&&any_eq2(D,QA,SI) || any_eq2(E,A,I) || all_eq2(C,P,R) )
 				);
 //*	D - H
 	bool slope3 = ( ne(F,H) && ne(B,D) && ne(B,H) && ne(D,F) && El<min(Dl,Hl) &&
-				( eq(D,H) || simb(vD,vH) && ( eq(B,F)&&any_eq2(F,PA,RI)||any_eq2(E,A,I)||all_eq2(G,Q,S)) )
+				( eq(D,H) || eq(B,F)&&any_eq2(F,PA,RI) || any_eq2(E,A,I) || all_eq2(G,Q,S) )
 				);
 //*	F - H
 	bool slope4 = ( ne(B,F) && ne(D,H) && ne(B,H) && ne(D,F) && El<min(Fl,Hl) &&
-				( eq(F,H) || simb(vF,vH) && ( eq(B,D)&&any_eq2(D,PC,QG)||any_eq2(E,C,G)||all_eq2(I,R,S)) )
+				( eq(F,H) || eq(B,D)&&any_eq2(D,PC,QG) || any_eq2(E,C,G) || all_eq2(I,R,S) )
 				);
 
 

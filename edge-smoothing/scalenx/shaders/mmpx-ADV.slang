@@ -621,7 +621,6 @@ int scoreZ = 0;
 	bool betterFH = eq(F,H)&&(ne(E,I)||not_eq2(F,RI,SI)) || En4;
 
 
-
 	if (ne(A,B) && eq(B,C) && (ne(B,R)||eq(F,RC))) {
 		bool bad1 = not_eq3(B,PC,PA,CC) && not_eq3(D,Q,QA,QG) && ne(F,H);
 		bool bad2 = eq(H,I) && ne(F,H) && Bl>Hl-0.01;
@@ -657,10 +656,10 @@ int scoreZ = 0;
 	bool ext1 = ne(A,B) && all_eq2(F,H,RC) && eq(B,PC) && eq(B,P)!=eq(B,C);
 	bool ext2 = ne(A,B) && all_eq2(F,H,SG) && eq(D,QG) && eq(D,Q)!=eq(D,G);
 
-	bool sideW1 = ne(A,B) && betterFH && (eq(B,PC) && ne(P,C) && ne(B,RC)) && !aloneE && !badEn3 && !badEn4;
-	bool sideW2 = ne(A,B) && betterFH && (eq(D,QG) && ne(Q,G) && ne(D,SG)) && !aloneE && !badEn3 && !badEn4;
+	bool sideW1 = ne(A,B) && betterFH && (eq(B,PC) && ne(P,C) && ne(B,RC));
+	bool sideW2 = ne(A,B) && betterFH && (eq(D,QG) && ne(Q,G) && ne(D,SG));
 
-	bool lastgood = ext1||ext2||sideW1||sideW2;
+	bool lastgood = (ext1||ext2||sideW1||sideW2) && !aloneE && !badEn3 && !badEn4;
 
 
 	return mixXE +float(!lastgood)*4.0 +float(!anyStickE)*2.0;
