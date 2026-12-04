@@ -1,4 +1,4 @@
-shaders = 2
+shaders = 3
 
 shader0 = shaders/mmpx-ADV.slang
 filter_linear0 = false
@@ -9,3 +9,8 @@ shader1 = shaders/mmpx-ADV-pass2.slang
 filter_linear1 = false
 scale_type1 = source
 scale1 = 2.0
+
+shader2 = ../../pixel-art-scaling/shaders/sharp-bilinear-simple.slang
+filter_linear2 = true
+wrap_mode2 = clamp_to_edge
+scale_type2 = viewport
