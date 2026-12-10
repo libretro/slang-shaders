@@ -1,14 +1,5 @@
 shaders = 11
 
-// VGA line handling (line doubling below 350 lines)
-OddFieldFirst = 3.0
-// Monitor-like spot size (less variation than TVs)
-MaxSpotSize = 0.95
-MinSpotSize = 0.7
-// No mask (fine dot masks are too difficult to simulate and generally
-// not visible)
-MaskType = 0.0
-
 textures = BlueNoiseTex
 
 // Blue noise texture from https://github.com/Calinou/free-blue-noise-textures
@@ -22,25 +13,26 @@ BlueNoiseTex_linear = true
 BlueNoiseTex_mipmap = false
 
 //======== Linearize gamma.
-shader0 = shaders/crt-beans/linearize.slang
-alias0 = Linearized
+shader0 = shaders/crt-beans/analog/linearize.slang
+filter_linear0 = false
 mipmap_input0 = false
 scale_type0 = source
 scale0 = 1.0
 
 //======== Draw the scanlines, handling interlacing and overscan.
-// We do the expensive width calculations in a separate pass so that we don't
-// need to duplicate them for every fragment in the next pass.
-shader1 = shaders/crt-beans/calculate_widths.slang
+shader1 = shaders/crt-beans/scanline_horizontal_zoh.slang
+filter_linear1 = false
 wrap_mode1 = clamp_to_border
 mipmap_input1 = false
-scale_type1 = source
-scale1 = 1.0
+scale_type_x1 = viewport
+scale_x1 = 1.0
+scale_type_y1 = source
+scale_y1 = 1.0
 
-shader2 = shaders/crt-beans/scanlines_analytical.slang
+shader2 = shaders/crt-beans/scanline_vertical.slang
 alias2 = Scanlines
 filter_linear2 = false
-wrap_mode2 = clamp_to_edge
+wrap_mode2 = clamp_to_border
 mipmap_input2 = false
 scale_type2 = viewport
 scale2 = 1.0
@@ -86,7 +78,7 @@ scale7 = 1.0
 
 //======== Upscale the blurred texture.
 // Repeated bilinear upscales blur the texture a bit more, which is noticeable
-// with small blur sigmas. However, here are no blocky artifacts like we would
+// with small blur sigmas. However, there are no blocky artifacts like we would
 // get if we upscaled straight to the viewport size. The final upscale happens
 // in the composite pass.
 shader8 = shaders/crt-beans/bilinear_upsample.slang
@@ -108,5 +100,3 @@ shader10 = shaders/crt-beans/composite_output.slang
 filter_linear10 = true
 wrap_mode10 = clamp_to_border
 mipmap_input10 = false
-scale_type10 = viewport
-scale10 = 1.0
