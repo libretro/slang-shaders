@@ -2,88 +2,190 @@
 
 ## Output gamma
 
-This should be set to the gamma of your TV or monitor. Most people will not need to change this. Most TVs and monitors are calibrated roughly to a pure power function gamma of 2.2, which is the default setting. Some monitors are calibrated to the actual sRGB gamma with a linear section near black. The difference is mostly noticeable in the glow, but can be significant. You can check which one your monitor uses with [this shadertoy](https://www.shadertoy.com/view/7sjBWD).
+This should be set to the gamma of your TV or monitor.
+
+| Value | Output gamma |
+| --- | --- |
+| 0 | sRGB |
+| 1 | 2.2 (default) |
+| 2 | 2.4 |
+
+Most people will not need to change this. Most monitors and many TVs are calibrated roughly to 2.2 gamma, which is the default. Many TVs (especially OLEDs and sets calibrated for dark-room viewing) use 2.4 gamma. Some monitors use sRGB gamma, which handles very dark shades differently. The difference is mostly noticeable in the glow, but can be significant. You can check whether your display uses sRGB or 2.2 gamma with [this shadertoy](https://www.shadertoy.com/view/7sjBWD).
 
 ## Horizontal and vertical overscan
 
-Set the overscan (the proportion of the image cropped vertically and horizontally). Most TVs had some amount of overscan. It is recommended that you turn overscan cropping _off_ in the core options and use the overscan cropping here. This makes the blurring filter more accurate.
+Controls how much of the image is cropped from the left/right and top/bottom edges. Most CRT TVs cropped a small portion of the picture around the edges. For the best image quality, turn overscan cropping _off_ in your emulator or core options and use these parameters instead.
 
-The units are the total proportion of the image to crop, so a value of 0.06 means that 3% will be cropped on each side. The image will be stretched to fill the screen and match the expected aspect ratio after cropping.
+Values represent the total proportion of the image to crop, so `0.06` crops 3% from each opposite edge. The remaining image is scaled to fill the screen at the expected aspect ratio.
 
-## Maximum and minimum spot size
+## Maximum and minimum scanline size
 
-These parameters control the size of the scanline (the bright part of the line).
+These parameters control the thickness of the bright scanlines and the dark gaps between them.
 
-A maximum value of 1.0 will result in scanlines at maximum brightness being fully merged, with no dark area between them. Lower values will result in more defined scanlines. The value represents the full width at half maximum of the scanline in proportion to the distance between scanline centers.
-
-A minumum value of 1.0 will result in scanlines that do not vary with brightness. Lower values will result in darker lines being narrower than brighter lines (which is common on CRT TVs). The value is in proportion to the maximum spot size, so a value of 1.0 means the minimum width is the same as the maximum, a value of 0.4 means the minimum width is 40% of the maximum, etc.
-
-Note that the maximum spot size will affect the brightness of the overall image due to the dark gaps between the scanlines. A value of 1.0 will have no brightness cost, but a value of 0.9 will reduce the brightness by 10%, etc. The minimum spot size does not affect the overall image brightness.
+- **Maximum scanline size** controls how thick the brightest scanlines are. At `1.0`, full-brightness scanlines merge completely with no dark gap between them. Lower values leave larger dark gaps for more defined scanlines, which also reduces overall brightness proportionally (for example, `0.9` reduces brightness by about 10%).
+- **Minimum scanline size** controls how thin darker scanlines get compared to the maximum size. At `1.0`, all scanlines have the same thickness regardless of brightness. Lower values make darker scanlines narrower than bright ones, as on a real CRT TV (for example, `0.4` means the darkest scanlines are 40% as thick as the brightest). This setting does not change overall brightness.
 
 ## Mask type
 
-This parameter sets the mask simulation type.
+Selects the type of CRT phosphor mask to simulate. All of the color mask modes simulate an [aperture grille](https://en.wikipedia.org/wiki/Aperture_grille).
 
-The dynamic mask is the default. It will have the specified number of phosphor triads regardless of the output monitor's resolution, for a consistent "look" across devices. It does not depend on the monitor's subpixel arrangement, so it can be used on OLEDs with non-standard subpixels, in TATE mode (rotated), etc. Very low resolution monitors (especially lower than 1080p) may have trouble with the dynamic mask.
+| Value | Mask |
+| --- | --- |
+| 0 | Disabled |
+| 1 | Subpixel |
+| 2 | RGB (default) |
+| 3 | Dynamic |
+| 4 | Monochrome |
 
-The subpixel mask is an alternative for low resolution devices. Note that the number of phosphor triads that the subpixel mask simulates will vary depending on the output monitor's resolution. The "look" will therefore not be consistent across different resolutions. Because this mask type relies on awareness of the monitor's subpixel pattern, it will not work correctly for some monitors or orientations (e.g. TATE mode).
+- **RGB (default):** Simulates red, green, and blue phosphor stripes using whole screen pixels for each repeating triad. Because each triad repeats on an exact number of pixels, the pattern stays even and avoids uneven banding. It does not rely on your display's physical subpixel layout, so it works consistently on LCDs, OLEDs, and rotated (TATE) screens. Because separating red, green, and blue takes at least 3 pixels per triad, this mask automatically turns off on lower-resolution displays where automatic sizing would drop below 3 pixels (such as 720p, Steam Deck, or rotated 1080p), or if **Static mask width** is set to `2`.
+- **Subpixel:** An alternative for lower-resolution displays with standard RGB or BGR subpixel layouts. It uses individual subpixels to draw finer triads, so the mask density depends on your monitor's resolution. It will not look right on displays with non-standard subpixel layouts (such as many OLEDs) or when the screen is rotated (TATE mode).
+- **Dynamic:** Draws the exact number of triads set by **Target phosphor triads** across the screen regardless of monitor resolution, for a consistent look across different displays. Like **RGB**, it works on any subpixel layout and orientation. Because triads may not line up evenly with output pixels, it can look softer or slightly less uniform than **RGB**, and it fades out automatically on very low-resolution screens.
+- **Monochrome:** Draws alternating light and dark vertical stripes without separating red, green, and blue. It preserves colors without color fringing, works at lower resolutions (down to 2 pixels per repeat), and does not depend on your monitor's subpixel layout.
+- **Disabled:** Turns the mask off. Recommended for low-resolution displays with non-standard subpixel layouts (such as the Steam Deck OLED) or when you want the clean look of a high-resolution CRT monitor with a very fine mask.
 
-Currently, both mask types (subpixel and dynamic) simulate an [aperture grille](https://en.wikipedia.org/wiki/Aperture_grille).
+### Mask smoothness
 
-Disabling the mask is recommended for low resolution devices with uncommon subpixel layouts (e.g. the Steam Deck OLED) or to simulate masks with very high phosphor density (e.g. good CRT monitors).
+Softens the mask pattern (range `0.0` to `1.0`, default `0.0`). At `0.0`, the mask is at full sharpness; higher values soften the edges and reduce mask contrast until the mask fades out completely at `1.0`.
 
-Masks have no brightness cost. The underlying scanline is blended into the image in bright areas so that the brightness is not reduced.
+- For **RGB** and **Dynamic**, overall brightness stays the same as smoothness increases.
+- For **Monochrome**, the dark stripes gradually lighten toward white, and at `1.0` the mask disappears completely.
 
-### Dynamic mask triads
+Has no effect on the **Subpixel** mask or when the mask is disabled.
 
-This parameter controls the resolution of the phosphor mask for the dynamic mask type only. A value of 550 means that there will be 550 of each of the red, green, and blue phosphors across the simulated screen width.
+### Target phosphor triads
 
-This has no effect when the mask type is set to disabled or subpixel.
+Sets the desired number of phosphor triads across the width of the screen (range `400`–`800`, default `500`). Higher values create a finer mask; lower values create a coarser mask.
 
-### Subpixel mask pattern and width
+- With **Dynamic**, this sets the triad count directly.
+- With **RGB**, **Subpixel**, or **Monochrome** when **Static mask width** is set to `1` (auto), this is used as a target to pick the closest whole-pixel mask width. Because auto mode chooses a whole number of pixels, small adjustments may not be visible until the mask steps to a different pixel width. In **RGB** mode, setting this high enough that fewer than 3 pixels are available per triad disables the mask.
 
-The monitor subpixel pattern should be set to match the monitor. If it is not, the mask may look distorted.
+Has no effect when the mask is disabled or when **Static mask width** is set manually (`2`–`6`).
 
-The subpixel mask width controls how many monitor pixels are used for each phosphor triad. For example, a value of 5.0 means that a 4k display would simulate `(2160 * (4/3)) / 5 = 576` phosphor triads across a 4:3 image.
+### Static mask width and monitor subpixel pattern
+
+**Static mask width** controls how many screen pixels are used for each repeating pattern in the **RGB**, **Subpixel**, and **Monochrome** masks (range `1`–`6`, default `1`):
+
+- **1 (auto, default):** Automatically chooses a whole-pixel width based on your screen resolution and **Target phosphor triads**. With the default target of `500`, standard 4:3 displays use 3 pixels per triad at 1080p, 4 at 1440p, and 6 at 4K. On narrower or lower-resolution screens where auto mode disables the **RGB** mask (such as 1080p in 8:7 aspect ratio), you can either lower **Target phosphor triads** slightly or set the width to `3` manually.
+- **2–6:** Uses the chosen number of pixels per repeat directly, ignoring **Target phosphor triads**:
+  - **RGB:** Supports `3`–`6` pixels per triad (`2` disables the mask).
+  - **Subpixel:** Supports `2`–`5` pixels per triad (`6` behaves the same as `5`).
+  - **Monochrome:** Supports `2`–`6` pixels per repeat, alternating light and dark pixels evenly (with one extra light pixel for odd widths).
+
+**Static mask width** has no effect on the **Dynamic** mask or when the mask is disabled.
+
+**Monitor subpixel pattern** (`0`: RGB, `1`: BGR) applies only to the **Subpixel** mask and should match your display. If it does not match, the subpixel mask may look distorted.
+
+### Mask brightness boost
+
+Controls how much to compensate for the brightness loss caused by the mask (range `0.0` to `1.0`, default `1.0`). At `0.0`, the mask stays at full strength everywhere and the image is dimmer. Higher values keep the mask strong in darker areas while gradually fading it out in brighter areas to preserve brightness. At `1.0`, the brightest parts of the image have no brightness loss.
 
 ## Glow amount and width
 
-These parameters control the glow simulation. In this case, "glow" refers to the wide halos around bright parts of the image due to light scattering and refracting in the CRT glass. This is sometimes also called "bloom" or "diffusion."
+These parameters simulate the soft halo around bright parts of the image caused by light scattering inside the CRT glass (sometimes called "bloom" or "diffusion").
 
-Glow is implemented with an approximation of a gaussian blur mixed into the image. The width is the standard deviation of the gaussian to use (in proportion to screen height). The amount is the mix ratio of the blurred image to the original image. For example, a glow amount of 0.05 means the image is a mix of 5% blurred image and 95% original image.
+- **Glow amount** controls the strength of the glow by mixing the blurred halo with the original image (for example, `0.05` mixes 5% glow with 95% original image).
+- **Glow width** controls how far the glow spreads across the screen, as a proportion of screen height.
+
+Glow is available only in the full presets; the fast presets omit it for better performance.
 
 ## Interlacing
 
-This parameter controls the [interlacing](https://en.wikipedia.org/wiki/Interlaced_video) simulation.
+Controls how high-resolution interlaced video (such as 480i) and low-resolution VGA modes are drawn, using **Interlacing type** and **Interlacing phase**.
 
-Note that some options are not available in crt-beans-rgb or crt-beans-s-video. These presets are not configured to handle high resolutions above 480i/576i (other than through using "weave" on 480p/576p content).
+When the input has 300 vertical lines or fewer, no interlacing is applied (except line doubling in **VGA** mode).
 
-### Bob (0.0, 1.0)
+### Interlacing type
 
-These options display only the even or odd lines of a frame. When the value is 0.0, odd lines will be displayed for even frames and even lines will be displayed for odd frames. When the value is 1.0, even lines will be displayed for even frames and odd lines will be displayed for odd frames. If you are seeing artifacts during interlaced content, try switching this. Unfortunately, there does not seem to be any way of knowing which one is "correct" for a given core.
+- **Bob (0):** Alternates between odd and even scanline fields each frame, just like an interlaced CRT TV. This can cause noticeable flicker. Some flickering is authentic to original hardware, though certain modern monitors and TVs can flicker more severely or retain flicker briefly after interlaced content ends, [due to the way they work](https://news.ycombinator.com/item?id=42507741).
+- **Weave (1, default):** Draws and blends both fields together every frame to avoid the flicker of bob mode. On 480p output, this gives a soft 480i-like look. Weave mode has a higher performance cost because it draws twice as many scanlines.
+- **VGA (2):** Enables [VGA line doubling](https://github.com/dosbox-staging/dosbox-staging/issues/2283#issue-1589164907) for inputs below 350 vertical lines—for example, [DOS mode 13h](https://en.wikipedia.org/wiki/Mode_13h) (200 lines) is drawn as 400 scanlines. Inputs of 350 lines and above are drawn progressively without interlacing.
+- **Off (3):** Disables interlacing simulation completely, drawing one scanline per vertical line of the input.
 
-There may be noticeable flickering in this mode. In many cases, flickering was noticeable on the original systems and CRT TVs as well. However, some monitors and TVs can have excessive flickering in this mode, [due to the way they work](https://news.ycombinator.com/item?id=42507741), and the flickering may persist temporarily even after the interlaced content is gone.
+### Interlacing phase
 
-When the vertical input resolution is less than or equal to 300, no interlacing effect is applied.
+Controls whether even-numbered frames show the top/odd field (`0`, default) or the bottom/even field (`1`). If interlaced motion looks jittery or out of order in **Bob** mode, toggle this setting.
 
-### Weave (2.0)
+## Analog signal simulation
 
-This option draws both the odd and even lines and then blends them together, avoiding the flickering and jittering of the bob options. On true interlaced (e.g. 480i) content, this will result in combing artifacts. For cores that output 480p, this will give a 480i "look." Note that there is a significant performance penalty for this option because twice as many scanlines need to be simulated.
+Each preset simulates a different video connection:
 
-When the vertical input resolution is less than or equal to 300, no interlacing effect is applied.
+- [`crt-beans`](../presets/crt-beans.slangp) and [`crt-beans-fast`](../presets/crt-beans-fast.slangp): Clean CRT look without analog signal blurring.
+- [`vga`](../system-presets/vga.slangp) and [`vga-fast`](../system-presets/vga-fast.slangp): Clean CRT look with VGA line doubling, sharper monitor-like scanlines, and no mask by default.
+- [`crt-beans-rgb`](../presets/crt-beans-rgb.slangp) and [`crt-beans-fast-rgb`](../presets/crt-beans-fast-rgb.slangp): RGB connection with horizontal softness across red, green, and blue.
+- [`crt-beans-s-video`](../presets/crt-beans-s-video.slangp) and [`crt-beans-fast-s-video`](../presets/crt-beans-fast-s-video.slangp): S-Video connection with separate sharpness for brightness (luma) and color (chroma).
+- [`crt-beans-ntsc`](../presets/crt-beans-ntsc.slangp) and [`crt-beans-fast-ntsc`](../presets/crt-beans-fast-ntsc.slangp): NTSC composite connection, including classic composite artifacts such as dot crawl, color bleeding, and rainbow effects.
 
-### VGA (3.0) (crt-beans-fast and crt-beans-vga only)
+### Signal bandwidth
 
-This option enables [VGA line doubling](https://github.com/dosbox-staging/dosbox-staging/issues/2283#issue-1589164907). When the vertical input resolution is below 350, each line is doubled. For example, [DOS mode 13h](https://en.wikipedia.org/wiki/Mode_13h) games have a vertical resolution of 200 and will be drawn with 400 scanlines. This was standard behavior for VGA output cards.</dd>
+Controls horizontal sharpness (in MHz). Higher values produce a sharper picture; lower values add more horizontal blur.
 
-### Off (4.0) (crt-beans-fast and crt-beans-vga only)
+- **Video bandwidth** (RGB presets) affects red, green, and blue equally.
+- **Luma bandwidth** controls brightness sharpness.
+- **Chroma bandwidth** controls color sharpness and how much colors bleed across edges.
 
-Turns all interlacing simulation off. The number of scanlines in the output will be equal to the vertical resolution of the input.
+| Parameter | Preset | Default | Range |
+| --- | --- | --- | --- |
+| Video bandwidth | RGB | 7.0 | 0.6–12.0 |
+| Luma bandwidth | S-Video | 5.6 | 0.6–12.0 |
+| Chroma bandwidth | S-Video | 0.7 | 0.6–2.0 |
+| Luma bandwidth | NTSC | 4.0 | 0.6–6.0 |
+| Chroma bandwidth | NTSC | 1.0 | 0.6–2.0 |
 
-## RGB/YIQ bandwidth
+In the NTSC presets, luma and chroma bandwidth control the console's outgoing signal before it is combined into composite video. The simulated TV always applies additional color filtering when decoding the signal, so raising chroma bandwidth will not completely remove color blur.
 
-These options can simulate the limited bandwidth of an analog signal. This results in horizontal blurring of the final image. Lower bandwidths lead to more blurring. Different systems may have different quality outputs, and you may want to adjust these parameters based on your tastes.
+### Luma trap depth
 
-The "Composite" parameter specifies whether to simulate an RGB connection (0.0) or a composite/s-video connection using the YIQ color space (1.0).
+Available in the NTSC presets.
 
-These options are only available for in the crt-beans-rgb and crt-beans-s-video presets.
+Softens fine brightness detail that can be mistaken for color in composite video, reducing false colors and rainbow artifacts on fine text and patterns.
+
+Ranges from `0` (off, default in the generic NTSC presets) to `32` (strongest). Strong settings can soften fine detail or add faint halos (ringing) around sharp edges, so use the lowest value that reduces unwanted false color to your liking.
+
+### Composite Y/C filter
+
+Available in the NTSC presets.
+
+Controls how the simulated TV separates brightness (Y) from color (C):
+
+- **Notch (0):** A basic filter found in early TVs. Produces the softest image and the most classic composite color artifacts.
+- **Comb (1):** A 3-line comb filter found in higher-end 1980s TVs and common in the 1990s. Sharper than a notch filter, though it can create artifacts along horizontal edges on some consoles.
+- **Adaptive comb (2, generic default):** A 2D adaptive comb filter found in late 1990s and 2000s TVs. Avoids most of the edge artifacts of a standard comb filter, though it can be slightly softer.
+
+### NTSC system
+
+Available in the NTSC presets.
+
+Selects which console's composite video timing to simulate:
+
+| Value | System |
+| --- | --- |
+| 0 | Standard NTSC (generic default) |
+| 1 | NES |
+| 2 | Master System |
+| 3 | PC Engine / TurboGrafx-16 |
+| 4 | Genesis / Mega Drive |
+| 5 | SNES |
+| 6 | Saturn |
+| 7 | PlayStation |
+| 8 | Nintendo 64 |
+
+Each console generates its composite signal slightly differently, which affects the look and movement of dot crawl, rainbow patterns, and other composite artifacts.
+
+Choose the system you are playing, or **Standard NTSC** for a generic composite signal. For best results, turn off any internal upscaling in your emulator or core so the shader receives the console's native resolution.
+
+### Console preset defaults
+
+The [console presets](../../system-presets/) (available in both normal and fast variants) come pre-configured to approximate each console's composite video output paired with a typical TV filter for its era.
+
+| System | Luma (MHz) | Chroma (MHz) | Luma trap depth | Y/C filter |
+| --- | ---: | ---: | ---: | --- |
+| NES | 6.0 | 2.0 | 0 | Notch |
+| Master System | 2.0 | 1.1 | 0 | Notch |
+| PC Engine / TurboGrafx-16 | 5.0 | 2.0 | 0 | Notch |
+| Genesis / Mega Drive | 2.0 | 1.1 | 0 | Notch |
+| SNES | 5.0 | 0.8 | 0 | Notch |
+| Saturn | 6.0 | 0.8 | 16 | Notch |
+| PlayStation | 2.8 | 0.8 | 14 | Adaptive comb |
+| Nintendo 64 | 6.0 | 0.8 | 0 | Adaptive comb |
+
+You can adjust any of these parameters after loading a preset—for example, switching to **Adaptive comb** on an older console for a sharper image, or **Notch** on a newer console for a softer, older-TV look.

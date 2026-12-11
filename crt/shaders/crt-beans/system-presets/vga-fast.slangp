@@ -1,0 +1,10 @@
+#reference "../presets/crt-beans-fast.slangp"
+
+// VGA line handling (line doubling below 350 lines)
+InterlacingType = 2.0
+// Monitor-like spot size (less variation than TVs)
+MaxSpotSize = 0.95
+MinSpotSize = 0.7
+// No mask (fine dot masks are too difficult to simulate and generally
+// not visible)
+MaskType = 0.0

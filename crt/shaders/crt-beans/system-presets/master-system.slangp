@@ -1,0 +1,7 @@
+#reference "../presets/crt-beans-ntsc.slangp"
+
+System = 2.0
+FilterType = 0.0
+LumaBandwidth = 2.0
+ChromaBandwidth = 1.1
+LumaTrapDepth = 0.0
