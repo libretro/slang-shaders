@@ -109,11 +109,11 @@ Controls whether even-numbered frames show the top/odd field (`0`, default) or t
 
 Each preset simulates a different video connection:
 
-- `crt-beans` and `crt-beans-fast`: Clean CRT look without analog signal blurring.
-- [`crt-beans-vga`](../../system-presets/crt-beans-vga.slangp) and [`crt-beans-fast-vga`](../../system-presets/crt-beans-fast-vga.slangp): Clean CRT look with VGA line doubling, sharper monitor-like scanlines, and no mask by default.
-- `crt-beans-rgb` and `crt-beans-fast-rgb`: RGB connection with horizontal softness across red, green, and blue.
-- `crt-beans-s-video` and `crt-beans-fast-s-video`: S-Video connection with separate sharpness for brightness (luma) and color (chroma).
-- `crt-beans-ntsc` and `crt-beans-fast-ntsc`: NTSC composite connection, including classic composite artifacts such as dot crawl, color bleeding, and rainbow effects.
+- [`crt-beans`](../presets/crt-beans.slangp) and [`crt-beans-fast`](../presets/crt-beans-fast.slangp): Clean CRT look without analog signal blurring.
+- [`vga`](../system-presets/vga.slangp) and [`vga-fast`](../system-presets/vga-fast.slangp): Clean CRT look with VGA line doubling, sharper monitor-like scanlines, and no mask by default.
+- [`crt-beans-rgb`](../presets/crt-beans-rgb.slangp) and [`crt-beans-fast-rgb`](../presets/crt-beans-fast-rgb.slangp): RGB connection with horizontal softness across red, green, and blue.
+- [`crt-beans-s-video`](../presets/crt-beans-s-video.slangp) and [`crt-beans-fast-s-video`](../presets/crt-beans-fast-s-video.slangp): S-Video connection with separate sharpness for brightness (luma) and color (chroma).
+- [`crt-beans-ntsc`](../presets/crt-beans-ntsc.slangp) and [`crt-beans-fast-ntsc`](../presets/crt-beans-fast-ntsc.slangp): NTSC composite connection, including classic composite artifacts such as dot crawl, color bleeding, and rainbow effects.
 
 ### Signal bandwidth
 

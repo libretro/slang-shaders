@@ -1,4 +1,4 @@
-#reference "../../../crt-beans-ntsc.slangp"
+#reference "../presets/crt-beans-ntsc.slangp"
 
 System = 4.0
 FilterType = 0.0

@@ -1,4 +1,4 @@
-#reference "../../../crt-beans-fast.slangp"
+#reference "../presets/crt-beans-fast.slangp"
 
 // VGA line handling (line doubling below 350 lines)
 InterlacingType = 2.0

@@ -9,19 +9,19 @@ textures = BlueNoiseTex
 // This is used for dithering.
 // It is expected (in composite_output.slang) that this texture is 64x64. Using
 // a different size will require changes to that file.
-BlueNoiseTex = shaders/crt-beans/blue_noise.png
+BlueNoiseTex = ../blue_noise.png
 BlueNoiseTex_wrap_mode = repeat
 BlueNoiseTex_linear = true
 BlueNoiseTex_mipmap = false
 
 //======== Simulate NTSC composite video.
-shader0 = shaders/crt-beans/analog/to_yuv.slang
+shader0 = ../analog/to_yuv.slang
 filter_linear0 = false
 mipmap_input0 = false
 scale_type0 = source
 scale0 = 1.0
 
-shader1 = shaders/crt-beans/analog/ntsc_encode_filter.slang
+shader1 = ../analog/ntsc_encode_filter.slang
 filter_linear1 = false
 mipmap_input1 = false
 scale_type_x1 = absolute
@@ -29,28 +29,28 @@ scale_x1 = 900
 scale_type_y1 = source
 scale_y1 = 1.0
 
-shader2 = shaders/crt-beans/analog/ntsc_encode.slang
+shader2 = ../analog/ntsc_encode.slang
 filter_linear2 = false
 wrap_mode2 = clamp_to_border
 mipmap_input2 = false
 scale_type2 = source
 scale2 = 1.0
 
-shader3 = shaders/crt-beans/analog/ntsc_decode_filter.slang
+shader3 = ../analog/ntsc_decode_filter.slang
 filter_linear3 = false
 wrap_mode3 = clamp_to_border
 mipmap_input3 = false
 scale_type3 = source
 scale3 = 1.0
 
-shader4 = shaders/crt-beans/analog/ntsc_decode_comb.slang
+shader4 = ../analog/ntsc_decode_comb.slang
 filter_linear4 = false
 wrap_mode4 = clamp_to_border
 mipmap_input4 = false
 scale_type4 = source
 scale4 = 1.0
 
-shader5 = shaders/crt-beans/analog/ntsc_decode_chroma_filter.slang
+shader5 = ../analog/ntsc_decode_chroma_filter.slang
 filter_linear5 = false
 wrap_mode5 = clamp_to_border
 mipmap_input5 = false
@@ -60,7 +60,7 @@ scale_type_y5 = source
 scale_y5 = 1.0
 
 //======== Draw the scanlines, handling interlacing and overscan.
-shader6 = shaders/crt-beans/scanline_horizontal.slang
+shader6 = ../scanline_horizontal.slang
 filter_linear6 = false
 wrap_mode6 = clamp_to_border
 mipmap_input6 = false
@@ -69,7 +69,7 @@ scale_x6 = 1.0
 scale_type_y6 = source
 scale_y6 = 1.0
 
-shader7 = shaders/crt-beans/scanline_vertical.slang
+shader7 = ../scanline_vertical.slang
 alias7 = Scanlines
 filter_linear7 = false
 wrap_mode7 = clamp_to_border
@@ -80,21 +80,21 @@ scale7 = 1.0
 //======== Downscale 3 times (to ~1/8 size per dimension) for glow blurring.
 // Downscale and perform the blur on a smaller texture for performance.
 // Use a 4x4 cubic downscale to minimize aliasing and shimmering in the blur.
-shader8 = shaders/crt-beans/cubic_downsample.slang
+shader8 = ../cubic_downsample.slang
 filter_linear8 = true
 wrap_mode8 = clamp_to_border
 mipmap_input8 = false
 scale_type8 = source
 scale8 = 0.5
 
-shader9 = shaders/crt-beans/cubic_downsample.slang
+shader9 = ../cubic_downsample.slang
 filter_linear9 = true
 wrap_mode9 = clamp_to_border
 mipmap_input9 = false
 scale_type9 = source
 scale9 = 0.5
 
-shader10 = shaders/crt-beans/cubic_downsample.slang
+shader10 = ../cubic_downsample.slang
 filter_linear10 = true
 wrap_mode10 = clamp_to_border
 mipmap_input10 = false
@@ -102,14 +102,14 @@ scale_type10 = source
 scale10 = 0.5
 
 //======== Blur for the glow: first pass horizontal, second pass vertical.
-shader11 = shaders/crt-beans/blur_horizontal.slang
+shader11 = ../blur_horizontal.slang
 filter_linear11 = true
 wrap_mode11 = clamp_to_border
 mipmap_input11 = false
 scale_type11 = source
 scale11 = 1.0
 
-shader12 = shaders/crt-beans/blur_vertical.slang
+shader12 = ../blur_vertical.slang
 filter_linear12 = true
 wrap_mode12 = clamp_to_border
 mipmap_input12 = false
@@ -121,14 +121,14 @@ scale12 = 1.0
 // with small blur sigmas. However, there are no blocky artifacts like we would
 // get if we upscaled straight to the viewport size. The final upscale happens
 // in the composite pass.
-shader13 = shaders/crt-beans/bilinear_upsample.slang
+shader13 = ../bilinear_upsample.slang
 filter_linear13 = true
 wrap_mode13 = clamp_to_border
 mipmap_input13 = false
 scale_type13 = source
 scale13 = 2.0
 
-shader14 = shaders/crt-beans/bilinear_upsample.slang
+shader14 = ../bilinear_upsample.slang
 filter_linear14 = true
 wrap_mode14 = clamp_to_border
 mipmap_input14 = false
@@ -136,7 +136,7 @@ scale_type14 = source
 scale14 = 2.0
 
 //======== Composite the blur on the image, then convert to sRGB.
-shader15 = shaders/crt-beans/composite_output.slang
+shader15 = ../composite_output.slang
 filter_linear15 = true
 wrap_mode15 = clamp_to_border
 mipmap_input15 = false
