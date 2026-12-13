@@ -7,20 +7,18 @@ global;
 
 #pragma stage vertex
 layout(location = 0) in vec4 Position;
-layout(location = 1) in vec2 TexCoord;
-layout(location = 0) out vec2 vTexCoord;
+layout(location = 1) in vec2 TexCoord; // Required by the RetroArch Slang interface.
 
 void main() {
     gl_Position = global.MVP * Position;
-    vTexCoord = TexCoord;
 }
 
 #pragma stage fragment
-layout(location = 0) in vec2 vTexCoord;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Source;
 
 void main() {
-    const vec3 s = texture(Source, vTexCoord).rgb;
+    // This pass runs at source size, so each fragment maps to one texel.
+    const vec3 s = texelFetch(Source, ivec2(gl_FragCoord.xy), 0).rgb;
     FragColor = vec4(s * s, 1.0);
 }

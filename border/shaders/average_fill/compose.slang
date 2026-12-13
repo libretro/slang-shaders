@@ -1,7 +1,7 @@
 #version 450
 
 /*
-    Average fill v1.9 by fishku
+    Average fill v1.10 by fishku
     Copyright (C) 2023-2024
     Public domain license (CC0)
 
@@ -27,6 +27,7 @@
     3 = Smooth angle-based blending
 
     Changelog:
+    v1.10: Use the optimized Pixel AA filter.
     v1.9: Update input transform library.
     v1.8: Add shift option from input transform library.
     v1.7: Add overscale option from crop and scale library.
@@ -93,9 +94,8 @@ layout(location = 3) out vec2 input_center;
 layout(location = 4) out vec2 tx_coord;
 layout(location = 5) out vec2 cropped_input_size;
 layout(location = 6) out vec2 sub_tx_offset;
-layout(location = 7) out vec2 trans_lb;
-layout(location = 8) out vec2 trans_ub;
-layout(location = 9) out float trans_slope;
+layout(location = 7) out vec2 width_term;
+layout(location = 9) out float trans_curve;
 
 void main() {
     gl_Position = global.MVP * Position;
@@ -118,7 +118,7 @@ void main() {
         param.InputSize.xy - vec2(rotated_crop.y + rotated_crop.w, rotated_crop.x + rotated_crop.z);
 
     calculate_pixel_aa_params(tx_per_px, param.PIX_AA_SHARP, uint(param.PIX_AA_SUBPX_ORIENTATION),
-                              param.Rotation, trans_lb, trans_ub, trans_slope, sub_tx_offset);
+                              param.Rotation, width_term, trans_curve, sub_tx_offset);
 }
 
 #pragma stage fragment
@@ -129,9 +129,8 @@ layout(location = 3) in vec2 input_center;
 layout(location = 4) in vec2 tx_coord;
 layout(location = 5) in vec2 cropped_input_size;
 layout(location = 6) in vec2 sub_tx_offset;
-layout(location = 7) in vec2 trans_lb;
-layout(location = 8) in vec2 trans_ub;
-layout(location = 9) in float trans_slope;
+layout(location = 7) in vec2 width_term;
+layout(location = 9) in float trans_curve;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Input;
 layout(set = 0, binding = 3) uniform sampler2D Top;
@@ -238,10 +237,10 @@ void main() {
                 // Do a sharp anti-aliased interpolation.
                 FragColor.rgb =
                     param.PIX_AA_SUBPX < 0.5
-                        ? pixel_aa(Input, tx_coord, param.InputSize.zw, trans_lb, trans_ub,
-                                   trans_slope)
+                        ? pixel_aa(Input, tx_coord, param.InputSize.zw, width_term,
+                                   trans_curve)
                         : pixel_aa_subpx(Input, tx_coord, sub_tx_offset, param.InputSize.zw,
-                                         trans_lb, trans_ub, trans_slope);
+                                         width_term, trans_curve);
             }
         } else {
             if (extend_fill.y < 0.5) {

@@ -24,6 +24,7 @@
     subpixel anti-aliasing, results are identical to the "pixellate" shader.
 
     Changelog:
+    v1.10: Optimize interpolation and texture sampling across all Pixel AA presets.
     v1.9: Add "single pass" preset. Remove "no gamma correction" preset. Refactor.
     v1.8: Fix quantization issue introduced by last version. Thanks to CrystalUnclear for bringing
           this to my attention and for running some tests.
@@ -59,34 +60,32 @@ global;
 layout(location = 0) in vec4 Position;
 layout(location = 1) in vec2 TexCoord;
 layout(location = 0) out vec2 tx_coord;
-layout(location = 1) out vec2 trans_lb;
-layout(location = 2) out vec2 trans_ub;
-layout(location = 3) out vec2 sub_tx_offset;
-layout(location = 4) out float trans_slope;
+layout(location = 1) flat out vec2 width_term;
+layout(location = 3) flat out vec2 sub_tx_offset;
+layout(location = 4) flat out float trans_curve;
 
 void main() {
     gl_Position = global.MVP * Position;
     tx_coord = TexCoord * param.SourceSize.xy;
 
     calculate_pixel_aa_params(param.SourceSize.xy * param.OutputSize.zw, param.PIX_AA_SHARP,
-                              uint(param.PIX_AA_SUBPX_ORIENTATION), param.Rotation, trans_lb,
-                              trans_ub, trans_slope, sub_tx_offset);
+                              uint(param.PIX_AA_SUBPX_ORIENTATION), param.Rotation, width_term,
+                              trans_curve, sub_tx_offset);
 }
 
 #pragma stage fragment
 layout(location = 0) in vec2 tx_coord;
-layout(location = 1) in vec2 trans_lb;
-layout(location = 2) in vec2 trans_ub;
-layout(location = 3) in vec2 sub_tx_offset;
-layout(location = 4) in float trans_slope;
+layout(location = 1) flat in vec2 width_term;
+layout(location = 3) flat in vec2 sub_tx_offset;
+layout(location = 4) flat in float trans_curve;
 layout(location = 0) out vec4 FragColor;
 layout(set = 0, binding = 2) uniform sampler2D Source;
 
 void main() {
     FragColor.rgb =
         param.PIX_AA_SUBPX < 0.5
-            ? pixel_aa(Source, tx_coord, param.SourceSize.zw, trans_lb, trans_ub, trans_slope)
-            : pixel_aa_subpx(Source, tx_coord, sub_tx_offset, param.SourceSize.zw, trans_lb,
-                             trans_ub, trans_slope);
+            ? pixel_aa(Source, tx_coord, param.SourceSize.zw, width_term, trans_curve)
+            : pixel_aa_subpx(Source, tx_coord, sub_tx_offset, param.SourceSize.zw, width_term,
+                             trans_curve);
     FragColor.rgb = pow(FragColor.rgb, vec3(1.0 / 2.2));
 }
