@@ -10,4 +10,4 @@
     float BRIGHTEN_SCANLINES; \
     float BRIGHTEN_LCD; \
     float PT_GRID_BRIGHTNESS;
-#include "../../pt-grid-parameters.inc"
+#include "../../core/pt-grid-parameters.inc"

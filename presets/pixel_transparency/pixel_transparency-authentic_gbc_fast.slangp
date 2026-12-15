@@ -6,7 +6,7 @@ scale_type0 = source
 srgb_framebuffer0 = true
 alias0 = PTNativeColour
 
-shader1 = ../../handheld/shaders/pixel_transparency/pt-0-shadow-cache.slang
+shader1 = ../../handheld/shaders/pixel_transparency/core/pt-shadow-cache.slang
 filter_linear1 = false
 scale_type1 = source
 scale_x1 = 3.1

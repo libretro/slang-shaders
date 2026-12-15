@@ -19,4 +19,9 @@
     float PT_GRID; \
     float PT_GRID_STRENGTH; \
     float PT_GRID_BRIGHTNESS;
-#include "../../pt-grid-parameters.inc"
+// The final pass reads cached coverage, so it needs only these controls.
+#define PT_COMPOSITOR_UNIFORMS \
+    float PT_GRID; \
+    float PT_GRID_STRENGTH; \
+    float PT_GRID_BRIGHTNESS;
+#include "../../core/pt-grid-parameters.inc"

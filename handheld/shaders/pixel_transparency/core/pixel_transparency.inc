@@ -9,8 +9,9 @@
    | || | | (_| | | | \__ \ |_) | (_| | | |  __/ | | | (__| |_| |
    |_||_|  \__,_|_| |_|___/ .__/ \__,_|_|  \___|_| |_|\___|\__, |
                           |_|      TRANSPARENCY COMPOSITOR  |___/
-    v3.0 by mattakins
+    v3.1 by mattakins
     Copyright (C) 2025-2026 Matt Akins.
+    License: MIT
 
     Grid shaders look great on Game Boy Color games - except for one glaring issue.
 
@@ -25,8 +26,8 @@
 
 */
 
-// Final-pass transparency shared by all six grids. Source sampling stays nearest.
-// The five non-Authentic grids supply their LCD sample through sampleLCD().
+// Final-pass transparency shared by every grid. Source sampling stays nearest.
+// Grids without PT_COMPOSITOR_UNIFORMS supply their LCD sample through sampleLCD().
 
 #pragma name Pixel_Transparency
 #include "pt-params.inc"
