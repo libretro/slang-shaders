@@ -1,0 +1,132 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+# crt-display: CRT screen and video signal shader for RetroArch
+# License: GNU GPL, version 2 or (at your option) any later version.
+# Distributed without any warranty.
+#
+# Authors and sources:
+#   Laurent de Soras (Firesledge / cretindesalpes) - original crt_display script
+#   realfinder (AVS-Stuff) - source of the AVS+ high bit depth version
+#   cgwg, Themaister, DOLLS (2010-2016) - phosphor persistence (GPL v2+)
+#   David Hoskins (2014) - hash function (MIT)
+#   guest(r), kokoko3k - ideas for raster bloom and black crush (no code)
+#   Antonio Orefice (kokoko3k, 2024) - resolution switch glitch (GPL v3+);
+#   because of it, the preset as a whole is distributed under GPL v3+
+#   claude assessment - this slang port and added features done by Jobima using claude
+
+shaders = 13
+
+shader0 = shaders/crt-display/video-signal/signal.slang
+alias0 = SIGNAL
+filter_linear0 = false
+scale_type_x0 = source
+scale_x0 = 2.0
+scale_type_y0 = source
+scale_y0 = 1.0
+wrap_mode0 = clamp_to_edge
+
+shader1 = shaders/crt-display/resswitch-glitch.slang
+filter_linear1 = false
+scale_type_x1 = source
+scale1 = 1.0
+scale_type_y1 = source
+wrap_mode1 = clamp_to_edge
+
+shader2 = shaders/crt-display/hbeam.slang
+alias2 = HBEAM
+filter_linear2 = false
+scale_type_x2 = viewport
+scale_type_y2 = source
+scale2 = 1.0
+float_framebuffer2 = true
+wrap_mode2 = clamp_to_edge
+
+shader3 = shaders/crt-display/flyback-sense.slang
+alias3 = SENSE
+filter_linear3 = false
+scale_type3 = absolute
+scale_x3 = 2
+scale_y3 = 256
+float_framebuffer3 = true
+wrap_mode3 = clamp_to_edge
+
+shader4 = shaders/crt-display/beam.slang
+alias4 = BEAM
+filter_linear4 = false
+scale_type_x4 = viewport
+scale_type_y4 = viewport
+scale4 = 1.0
+float_framebuffer4 = true
+wrap_mode4 = clamp_to_edge
+
+shader5 = shaders/crt-display/persist.slang
+alias5 = AFTERGLOW
+filter_linear5 = false
+scale_type_x5 = viewport
+scale_type_y5 = viewport
+scale5 = 1.0
+float_framebuffer5 = true
+wrap_mode5 = clamp_to_edge
+
+shader6 = shaders/crt-display/persist-mix.slang
+alias6 = PERSIST
+filter_linear6 = false
+scale_type_x6 = viewport
+scale_type_y6 = viewport
+scale6 = 1.0
+float_framebuffer6 = true
+wrap_mode6 = clamp_to_edge
+
+shader7 = shaders/crt-display/glow-h.slang
+filter_linear7 = true
+scale_type_x7 = viewport
+scale_type_y7 = viewport
+scale7 = 1.0
+float_framebuffer7 = true
+wrap_mode7 = clamp_to_edge
+
+shader8 = shaders/crt-display/glow.slang
+alias8 = GLOW
+filter_linear8 = true
+scale_type_x8 = viewport
+scale_type_y8 = viewport
+scale8 = 1.0
+float_framebuffer8 = true
+wrap_mode8 = clamp_to_edge
+
+shader9 = shaders/crt-display/residual.slang
+filter_linear9 = false
+scale_type_x9 = viewport
+scale_type_y9 = viewport
+scale9 = 1.0
+float_framebuffer9 = true
+wrap_mode9 = clamp_to_edge
+
+shader10 = shaders/crt-display/spread.slang
+alias10 = SPREAD
+filter_linear10 = false
+scale_type_x10 = viewport
+scale_type_y10 = viewport
+scale10 = 1.0
+float_framebuffer10 = true
+wrap_mode10 = clamp_to_edge
+
+shader11 = shaders/crt-display/halation-h.slang
+filter_linear11 = true
+scale_type_x11 = viewport
+scale_type_y11 = viewport
+scale11 = 1.0
+float_framebuffer11 = true
+wrap_mode11 = clamp_to_edge
+
+shader12 = shaders/crt-display/final.slang
+filter_linear12 = true
+scale_type_x12 = viewport
+scale_type_y12 = viewport
+scale12 = 1.0
+wrap_mode12 = clamp_to_edge
+
+textures = "OSDLUT"
+OSDLUT = shaders/crt-display/video-signal/crt-display-osd.png
+OSDLUT_linear = false
+OSDLUT_wrap_mode = clamp_to_edge
