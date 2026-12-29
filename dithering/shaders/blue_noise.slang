@@ -60,7 +60,9 @@ layout(set = 0, binding = 3) uniform sampler2D BlueNoiseTexture;
 
 vec4 DitherPattern(vec4 col, vec2 coord)
 {
-    vec4 color = texelFetch(BlueNoiseTexture,ivec2(coord),0);
+    ivec2 noiseSize = textureSize(BlueNoiseTexture, 0);
+    ivec2 noiseCoord = ivec2(coord) % noiseSize;
+    vec4 color = texelFetch(BlueNoiseTexture, noiseCoord, 0);
     if (params.MONOCHROME == 1.0)
         color.rgb = color.rrr;
 
