@@ -91,5 +91,5 @@ void main()
 
 	screen = clamp(screen * lum, 0.0, 1.0);
 	screen = profile * screen;
-	FragColor = pow(screen, vec4(1.0 / display_gamma));
+	FragColor = pow(max(screen, vec4(0.0)), vec4(1.0 / display_gamma));
 }

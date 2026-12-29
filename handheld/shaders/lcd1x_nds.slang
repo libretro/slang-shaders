@@ -108,7 +108,7 @@ void main()
    colour.rgb = mat3(CC_R,  CC_RG, CC_RB,
                      CC_GR, CC_G,  CC_GB,
                      CC_BR, CC_BG, CC_B) * (colour.rgb * CC_LUM);
-   colour.rgb = clamp(pow(colour.rgb, vec3(INV_DISPLAY_GAMMA)), 0.0, 1.0);
+   colour.rgb = clamp(pow(max(colour.rgb, vec3(0.0)), vec3(INV_DISPLAY_GAMMA)), 0.0, 1.0);
 
    // Apply LCD grid effect
    colour.rgb = yfactor * xfactor * colour.rgb;
