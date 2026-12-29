@@ -125,7 +125,7 @@ void main()
     for (int j=0; j<N; j++) {
         chromaR[j] = 0.0;
 	    for (int i=0; i<N; i++) {
-	   	    chromaR[j] += tapR[i+j-(N-1)/2] * offsetR[i].w;
+	   	    if (i+j >= (N-1)/2 && i+j-(N-1)/2 < N) chromaR[j] += tapR[i+j-(N-1)/2] * offsetR[i].w;
     	}
     }
 	
@@ -156,7 +156,7 @@ void main()
     for (int j=0; j<N; j++) {
         chromaG[j] = 0.0;
 	    for (int i=0; i<N; i++) {
-	   	    chromaG[j] += tapG[i+j-(N-1)/2] * offsetG[i].w;
+	   	    if (i+j >= (N-1)/2 && i+j-(N-1)/2 < N) chromaG[j] += tapG[i+j-(N-1)/2] * offsetG[i].w;
     	}
     }
 	
@@ -187,7 +187,7 @@ void main()
     for (int j=0; j<N; j++) {
         chromaB[j] = 0.0;
 	    for (int i=0; i<N; i++) {
-	   	    chromaB[j] += tapB[i+j-(N-1)/2] * offsetB[i].w;
+	   	    if (i+j >= (N-1)/2 && i+j-(N-1)/2 < N) chromaB[j] += tapB[i+j-(N-1)/2] * offsetB[i].w;
     	}
     }
     

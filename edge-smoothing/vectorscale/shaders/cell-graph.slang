@@ -143,7 +143,8 @@ bool similar(int px0, int py0, int px1, int py1) {
 //   bit 0 = slot, bits 1-11 = cx (max 2047), bits 12+ = cy.
 // Decoded via shifts; fits within the 24-bit CellGraph index storage.
 int cp_base(int cx, int cy) {
-    if (cx < 0 || cy < 0 || cx >= CORNERS_W() || cy >= CORNERS_H())
+    // min(): D3DCompile overflows its stack on cx < 0 || cy < 0 here.
+    if (min(cx, cy) < 0 || cx >= CORNERS_W() || cy >= CORNERS_H())
         return -1;
     return (cy << 12) | (cx << 1);
 }
