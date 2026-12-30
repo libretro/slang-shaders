@@ -1,0 +1,26 @@
+shaders = 5
+backdrop_blend = "true"
+
+shader0 = ../../motionblur/shaders/response-time.slang
+filter_linear0 = false
+
+shader1 = ../shaders/mgba/ags001.slang
+filter_linear1 = false
+scale_type1 = source
+scale1 = 4.0
+
+shader2 = ../shaders/color/gba-color.slang
+filter_linear2 = false
+
+shader3 = ../shaders/mgba/ags001-light.slang
+filter_linear3 = false
+
+shader4 = shader-files/border-auto-scale-clean.slang
+filter_linear4 = true
+
+textures = BORDER;SCREEN
+
+BORDER = resources/gba-border-square-4x-clean.png
+SCREEN = resources/gba-border-square-4x-screen.png
+SCREEN_linear = "true"
+BORDER_linear = true
