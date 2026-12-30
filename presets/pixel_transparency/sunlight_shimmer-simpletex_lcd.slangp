@@ -1,6 +1,6 @@
 shaders = 5
 
-shader0 = ../../handheld/shaders/pixel_transparency/pt-0-shadow-cache.slang
+shader0 = ../../handheld/shaders/pixel_transparency/core/pt-shadow-cache.slang
 filter_linear0 = false
 scale_type0 = source
 scale_x0 = 3.1
@@ -15,13 +15,13 @@ srgb_framebuffer1 = false
 scale_type1 = viewport
 alias1 = LCDInput
 
-shader2 = ../../handheld/shaders/pixel_transparency/pt-2-film-noise-cache.slang
+shader2 = ../../handheld/shaders/pixel_transparency/core/pt-film-noise-cache.slang
 filter_linear2 = false
 scale_type2 = absolute
 scale_x2 = 128
 scale_y2 = 128
 
-shader3 = ../../handheld/shaders/pixel_transparency/pt-3-light-cache.slang
+shader3 = ../../handheld/shaders/pixel_transparency/core/pt-light-cache.slang
 filter_linear3 = false
 scale_type3 = absolute
 scale_x3 = 256

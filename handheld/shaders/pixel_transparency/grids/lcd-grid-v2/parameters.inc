@@ -34,4 +34,4 @@
     float ambient; \
     float BGR; \
     float PT_GRID_BRIGHTNESS;
-#include "../../pt-grid-parameters.inc"
+#include "../../core/pt-grid-parameters.inc"

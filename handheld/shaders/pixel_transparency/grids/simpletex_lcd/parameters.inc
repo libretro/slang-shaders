@@ -16,4 +16,4 @@
     float DARKEN_GRID; \
     float DARKEN_COLOUR; \
     float BACKGROUND_INTENSITY;
-#include "../../pt-grid-parameters.inc"
+#include "../../core/pt-grid-parameters.inc"
