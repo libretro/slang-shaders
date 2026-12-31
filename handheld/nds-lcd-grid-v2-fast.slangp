@@ -1,6 +1,4 @@
 # Faster equivalent of nds-lcd-grid-v2.slangp.
-# Raising blacklevel or ambient leaves the outermost edge of the screen slightly
-# darker than in the original, which blends in the area outside the screen.
 shaders = "4"
 
 shader0 = "shaders/nds-lcd-grid-v2-fast/ghost-ndscolor-linear.slang"
@@ -9,7 +7,9 @@ wrap_mode0 = "clamp_to_border"
 filter_linear0 = "false"
 float_framebuffer0 = "true"
 scale_type0 = "source"
-scale0 = "1.0"
+# Makes room for a one-pixel frame of the off-screen color around the screen.
+# A 256x192 DS screen becomes 272x204.
+scale0 = "1.0625"
 
 shader1 = "shaders/nds-lcd-grid-v2-fast/grid-columns.slang"
 alias1 = "LcdColumns"

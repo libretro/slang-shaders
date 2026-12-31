@@ -4,6 +4,8 @@
 // nds-color.slang, then the input half of cgwg's lcd-grid-v2.slang (gain, black
 // level, gamma, ambient). Values exceed 1.0 with the default gain, so the preset
 // must keep float_framebuffer on for this pass.
+// The screen is drawn one pixel in from the top left. Around it is the color the
+// original gets outside the screen, so the compose pass needs no bounds checks.
 
 layout(push_constant) uniform Push
 {
@@ -14,6 +16,8 @@ layout(push_constant) uniform Push
     float gamma;
     float blacklevel;
     float ambient;
+    vec4 OriginalSize;
+    vec4 OutputSize;
 } params;
 
 #pragma parameter response_time "LCD Response Time" 0.333 0.0 0.777 0.111
@@ -106,19 +110,25 @@ vec3 applyNdsColor(vec3 color)
 
 void main()
 {
+    vec2 coord = (vTexCoord * params.OutputSize.xy - 1.0) * params.OriginalSize.zw;
+    bool inside = all(greaterThan(coord, vec2(0.0))) && all(lessThan(coord, vec2(1.0)));
+
     float rt = params.response_time;
     float weight = rt;
-    vec3 color = texture(Source, vTexCoord).rgb;
-    color += (texture(OriginalHistory1, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory2, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory3, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory4, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory5, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory6, vTexCoord).rgb - color) * weight; weight *= rt;
-    color += (texture(OriginalHistory7, vTexCoord).rgb - color) * weight;
+    vec3 color = texture(Source, coord).rgb;
+    color += (texture(OriginalHistory1, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory2, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory3, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory4, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory5, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory6, coord).rgb - color) * weight; weight *= rt;
+    color += (texture(OriginalHistory7, coord).rgb - color) * weight;
 
     color = storeAs8Bit(lookUp(storeAs8Bit(color)));
     color = storeAs8Bit(applyNdsColor(color));
+    // The original's off-screen black skips the LUT and the color correction.
+    if (!inside)
+        color = vec3(0.0);
 
     vec3 light = pow(params.gain * color + vec3(params.blacklevel), vec3(params.gamma));
     FragColor = vec4(light + vec3(params.ambient), 1.0);

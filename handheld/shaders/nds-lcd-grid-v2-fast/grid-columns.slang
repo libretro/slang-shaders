@@ -1,6 +1,6 @@
 #version 450
 // Horizontal weights of cgwg's lcd-grid-v2.slang, one column per output pixel.
-// Row 0: weights of the left DS pixel in rgb, its x coordinate in a.
+// Row 0: weights of the left DS pixel in rgb, its x position in LcdLinear in a.
 // Row 1: weights of the right DS pixel in rgb.
 // The coordinate is stored so the compose pass cannot round to a different DS
 // pixel than the one these weights were computed for.
@@ -71,7 +71,5 @@ void main()
     if (params.BGR > 0.5)
         weights = weights.bgr;
 
-    // Zero the weight of a DS pixel outside the screen; the compose pass clamps its fetch.
-    bool inside = leftRow ? left >= 0.0 : left + 1.0 < params.OriginalSize.x;
-    FragColor = vec4(inside ? weights : vec3(0.0), left);
+    FragColor = vec4(weights, left + 1.0);
 }

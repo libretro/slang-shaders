@@ -67,15 +67,11 @@ void main()
     vec3 right = texelFetch(LcdColumns, ivec2(outputPixel.x, 1), 0).rgb;
     vec3 rows  = texelFetch(LcdRows, ivec2(0, outputPixel.y), 0).rgb;
 
-    ivec2 last = ivec2(params.OriginalSize.xy) - 1;
-    ivec2 cell = ivec2(round(vec2(left.a, rows.b)));
-    ivec2 p0 = max(cell, ivec2(0));
-    ivec2 p1 = min(cell + 1, last);
+    // Position in LcdLinear of the upper left of the four pixels.
+    ivec2 p = ivec2(round(vec2(left.a, rows.b)));
 
-    vec3 upper = texelFetch(LcdLinear, p0, 0).rgb * left.rgb
-               + texelFetch(LcdLinear, ivec2(p1.x, p0.y), 0).rgb * right;
-    vec3 lower = texelFetch(LcdLinear, ivec2(p0.x, p1.y), 0).rgb * left.rgb
-               + texelFetch(LcdLinear, p1, 0).rgb * right;
+    vec3 upper = texelFetch(LcdLinear, p, 0).rgb * left.rgb + texelFetch(LcdLinear, p + ivec2(1, 0), 0).rgb * right;
+    vec3 lower = texelFetch(LcdLinear, p + ivec2(0, 1), 0).rgb * left.rgb + texelFetch(LcdLinear, p + ivec2(1, 1), 0).rgb * right;
     vec3 grid = upper * rows.r + lower * rows.g;
 
     grid = clamp(mat3(redSubpixel, greenSubpixel, blueSubpixel) * grid, 0.0, 1.0);

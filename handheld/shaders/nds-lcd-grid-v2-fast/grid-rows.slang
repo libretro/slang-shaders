@@ -1,7 +1,7 @@
 #version 450
 // Vertical weights of cgwg's lcd-grid-v2.slang, one row per output pixel.
-// r: weight of the upper DS pixel, g: weight of the lower one, b: y coordinate
-// of the upper one, stored for the same reason as in grid-columns.slang.
+// r: weight of the upper DS pixel, g: weight of the lower one, b: y position of
+// the upper one in LcdLinear, stored for the same reason as in grid-columns.slang.
 
 layout(push_constant) uniform Push
 {
@@ -58,8 +58,6 @@ void main()
     float subpix = y - upper;
     float height = params.OriginalSize.y * params.OutputSize.w;
 
-    float upperWeight = upper >= 0.0 ? intsmear(subpix, height, 0.63, coeffs_y) : 0.0;
-    float lowerWeight = upper + 1.0 < params.OriginalSize.y
-        ? intsmear(subpix - 1.0, height, 0.63, coeffs_y) : 0.0;
-    FragColor = vec4(upperWeight, lowerWeight, upper, 1.0);
+    FragColor = vec4(intsmear(subpix,       height, 0.63, coeffs_y),
+                     intsmear(subpix - 1.0, height, 0.63, coeffs_y), upper + 1.0, 1.0);
 }
