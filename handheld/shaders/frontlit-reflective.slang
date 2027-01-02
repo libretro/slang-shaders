@@ -205,4 +205,6 @@ void main()
 #endif
    
    FragColor = vec4(color, 1.0);
+   // keep reds from looking oddly bright in dark areas
+   FragColor.r = clamp(FragColor.r, 0.0, ambLight);
 }
